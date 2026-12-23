@@ -44,6 +44,7 @@
                     <img id="user-avatar" src="" alt="Avatar" class="avatar-sm">
                     <div class="dropdown-menu">
                         <button id="export-btn">💾 Descargar Datos</button>
+                        <button id="widget-btn">📱 Widget de iPhone</button>
                         <button id="logout-btn" class="text-danger">Cerrar Sesión</button>
                     </div>
                 </div>
@@ -113,6 +114,35 @@
         </div>
     </div>
 
+    <div id="widget-modal-overlay" class="hidden">
+        <div class="modal widget-modal" role="dialog" aria-labelledby="widget-modal-title">
+            <h2 id="widget-modal-title">Widget de iPhone</h2>
+            <div id="widget-off">
+                <p>Muestra en tu iPhone los hábitos completados hoy y tu racha, usando la app gratuita Scriptable.</p>
+                <p class="widget-note">Al activarlo se publica un resumen en una dirección secreta: solo cantidades y fechas, nunca los nombres de tus hábitos.</p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text close-widget">Cancelar</button>
+                    <button type="button" class="btn-primary" id="enable-widget">Activar</button>
+                </div>
+            </div>
+            <div id="widget-on" class="hidden">
+                <ol>
+                    <li>Instala <strong>Scriptable</strong> desde el App Store.</li>
+                    <li>Copia este código, crea un script nuevo (+) en Scriptable y pégalo.</li>
+                    <li>Añade un widget de Scriptable a tu pantalla de inicio, mantenlo pulsado y elige el script en <strong>Editar widget</strong>.</li>
+                </ol>
+                <textarea id="widget-code" readonly rows="4" aria-label="Código del widget"></textarea>
+                <p class="widget-note">El código incluye tu dirección secreta: no lo compartas.</p>
+                <button type="button" class="btn-primary" id="copy-widget">Copiar código</button>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text text-danger" id="disable-widget">Desactivar</button>
+                    <button type="button" class="btn-text close-widget">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/widget.js"></script>
     <script src="js/app.js"></script>
 </body>
 

@@ -68,6 +68,7 @@ let state = {
     user: null, // Firebase User
     view: 'daily',
     habits: [], // Now loaded from Firestore
+    habitsLoaded: false, // The server has answered at least once
     currentMonth: new Date(), // This is for UI navigation, local time is fine for navigation usually, but let's stick to standard
     unsubscribeHabits: null,
     pausedOpen: false, // UI: "En pausa" section expanded
@@ -111,8 +112,10 @@ function initApp() {
             console.log("User logged in:", user.uid);
             await migrateUserInfo();
             subscribeToHabits(user.uid);
+            initWidget(user.uid);
         } else {
             console.log("No user logged in.");
+            resetWidget();
             state.habits = [];
             if (state.unsubscribeHabits) state.unsubscribeHabits();
             loadLocalHabits();
@@ -125,6 +128,7 @@ function initApp() {
 
 function subscribeToHabits(uid) {
     if (state.unsubscribeHabits) state.unsubscribeHabits();
+    state.habitsLoaded = false;
 
     const habitsRef = db.collection('users').doc(uid).collection('habits');
 
@@ -137,7 +141,9 @@ function subscribeToHabits(uid) {
         // Sort by createdAt
         habits.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
         state.habits = habits;
+        if (!snapshot.metadata.fromCache) state.habitsLoaded = true;
         render();
+        publishWidgetSummary();
     }, (error) => {
         console.error("Error fetching habits:", error);
     });

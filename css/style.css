@@ -404,7 +404,8 @@ button {
 }
 
 #modal-overlay,
-#delete-modal-overlay {
+#delete-modal-overlay,
+#widget-modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
@@ -574,6 +575,43 @@ button {
 .btn-danger:disabled {
     opacity: 0.35;
     cursor: not-allowed;
+}
+
+/* iPhone widget modal */
+.widget-modal {
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+.widget-modal ol {
+    padding-left: 1.25rem;
+    margin-bottom: var(--space-md);
+}
+
+.widget-modal li {
+    margin-bottom: var(--space-sm);
+}
+
+.widget-modal textarea {
+    width: 100%;
+    padding: var(--space-sm);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-body);
+    color: var(--text-muted);
+    font-family: monospace;
+    font-size: 0.75rem;
+    resize: none;
+}
+
+.widget-note {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin: var(--space-sm) 0 var(--space-md);
+}
+
+#copy-widget {
+    width: 100%;
 }
 
 /* Delete confirmation modal */

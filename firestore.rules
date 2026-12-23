@@ -8,6 +8,12 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
     
+    // iPhone widget summary: counts only, no habit names. Anyone with the exact secret
+    // address can read it (get), but nobody can list it. Only the owner writes (rule above).
+    match /users/{userId}/widget/{token} {
+      allow get: if true;
+    }
+    
     // Explicitly deny access to everything else (default behavior, but good for clarity)
     match /{document=**} {
       allow read, write: if false;
