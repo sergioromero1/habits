@@ -56,7 +56,7 @@ function buildWidgetSummary() {
 }
 
 async function publishWidgetSummary() {
-    // habitsLoaded avoids publishing an empty list before the server answers
+    // habitsLoaded avoids publishing an empty list while offline
     if (!state.user || !widgetToken || !state.habitsLoaded) return;
 
     // Firestore rejects nested arrays, so the summary travels as text
@@ -122,6 +122,7 @@ async function renderWidgetModal() {
     document.getElementById('widget-on').classList.toggle('hidden', !widgetToken);
     document.getElementById('copy-widget').textContent = 'Copiar código';
     code.value = '';
+    setWidgetStatus('Comprobando el resumen...');
     if (!widgetToken || !state.user) return;
 
     const dataUrl = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}` +
@@ -136,6 +137,26 @@ async function renderWidgetModal() {
     } catch (e) {
         console.error("Error loading widget code:", e);
         alert("No se pudo cargar el código del widget.");
+    }
+
+    await publishWidgetSummary(); // In case it was still pending
+    checkWidgetSummary(dataUrl);
+}
+
+function setWidgetStatus(message) {
+    document.getElementById('widget-status').textContent = message;
+}
+
+// Reads the summary the same way the widget does, without the user's session
+async function checkWidgetSummary(dataUrl) {
+    try {
+        const res = await fetch(dataUrl, { cache: 'no-store' });
+        if (res.ok) setWidgetStatus('✅ Resumen publicado: el widget ya puede leerlo.');
+        else if (res.status === 404) setWidgetStatus('⚠️ El resumen aún no se ha publicado. Recarga la página y vuelve a abrir esta ventana.');
+        else if (res.status === 403) setWidgetStatus('⚠️ Las reglas de Firestore no permiten leer el resumen.');
+        else setWidgetStatus(`⚠️ No se pudo leer el resumen (error ${res.status}).`);
+    } catch (e) {
+        setWidgetStatus('⚠️ Sin conexión: no se pudo comprobar el resumen.');
     }
 }
 

@@ -11,6 +11,7 @@ const COLORS = {
 
 // --- Datos ---
 const fm = FileManager.local();
+let failure = '';
 const cachePath = fm.joinPath(fm.documentsDirectory(), 'habitspark-widget.json');
 
 async function loadSummary() {
@@ -24,6 +25,7 @@ async function loadSummary() {
     return JSON.parse(text);
   } catch (e) {
     console.warn('HabitSpark: ' + e.message);
+    failure = e.message;
     // Sin conexión: último resumen guardado. Si el acceso fue revocado, no se usa.
     const revoked = e.message === 'NOT_FOUND' || e.message === 'PERMISSION_DENIED';
     if (!revoked && fm.fileExists(cachePath)) return JSON.parse(fm.readString(cachePath));
@@ -106,6 +108,8 @@ function buildWidget(s, family) {
     const t = w.addText('Sin datos. Abre la app y revisa que el widget esté activado.');
     t.font = Font.systemFont(12);
     t.textColor = COLORS.muted;
+    w.addSpacer(4);
+    addText(w, failure, Font.systemFont(10), COLORS.muted);
     return w;
   }
 

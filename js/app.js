@@ -68,7 +68,7 @@ let state = {
     user: null, // Firebase User
     view: 'daily',
     habits: [], // Now loaded from Firestore
-    habitsLoaded: false, // The server has answered at least once
+    habitsLoaded: false, // Real habits received (not just an empty offline cache)
     currentMonth: new Date(), // This is for UI navigation, local time is fine for navigation usually, but let's stick to standard
     unsubscribeHabits: null,
     pausedOpen: false, // UI: "En pausa" section expanded
@@ -141,7 +141,8 @@ function subscribeToHabits(uid) {
         // Sort by createdAt
         habits.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
         state.habits = habits;
-        if (!snapshot.metadata.fromCache) state.habitsLoaded = true;
+        // A non-empty cached snapshot is valid too: Firestore may not send another one when it syncs
+        if (!snapshot.metadata.fromCache || !snapshot.empty) state.habitsLoaded = true;
         render();
         publishWidgetSummary();
     }, (error) => {
